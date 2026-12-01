@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Student Attendance</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        text-align: center;
+        padding: 40px;
+        color: #1e293b;
+    }
+
+    .container {
+        background: white;
+        padding: 35px;
+        max-width: 450px;
+        margin: 50px auto;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    }
+
+    h1, h2 {
+        color: #172554;
+    }
+
+    input {
+        width: 90%;
+        padding: 13px;
+        margin: 15px 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+    }
+
+    button {
+        background: #2563eb;
+        color: white;
+        padding: 13px 22px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+</style>
+</head>
+
+<body>
+
+	<div class="container">
+
+		<h1>QR Attendance System</h1>
+
+		<h2>Mark Your Attendance</h2>
+
+		<form method="POST">
+
+			<input
+				type="text"
+				name="roll"
+				placeholder="Enter Your Roll Number"
+				required
+			>
+
+			<br>
+
+			<button type="submit">Submit Attendance</button>
+
+		</form>
+
+	</div>
+
+</body>
+</html>
+S

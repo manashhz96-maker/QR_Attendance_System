@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Generate QR Code</title>
+</head>
+
+<body style="text-align:center; font-family:Arial;">
+
+	<h1>QR Attendance System</h1>
+
+	<h2>Generate Attendance QR Code</h2>
+
+	<form action="/generate_qr" method="POST">
+		<button type="submit">Generate QR Code</button>
+	</form>
+
+	{% if qr_generated %}
+		<h3>Your QR Code is Ready!</h3>
+		<img src="{{ url_for('static', filename='qr_codes/attendance.png') }}" width="250">
+	{% endif %}
+
+	<br><br>
+	<a href="/">Back to Dashboard</a>
+
+</body>
+</html>

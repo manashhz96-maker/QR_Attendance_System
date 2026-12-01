@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Attendance System</title>
+
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        margin: 0;
+        color: #1e293b;
+    }
+
+    header {
+        background: #172554;
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .container {
+        padding: 35px;
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .card h2 {
+        color: #2563eb;
+    }
+
+    .button {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        padding: 13px 22px;
+        margin: 10px;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .button:hover {
+        background: #1d4ed8;
+    }
+
+    @media (max-width: 600px) {
+        .cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>QR Attendance System</h1>
+    <p>Student Attendance Management Dashboard</p>
+</header>
+
+<div class="container">
+
+    <h2>Welcome, Admin!</h2>
+
+    <div class="cards">
+
+    <div class="card">
+        <h2>Students</h2>
+        <p>Total Students: {{ total_students }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Attendance</h2>
+        <p>Total Attendance: {{ total_attendance }}</p>
+    </div>
+
+    <div class="card">
+        <h2>QR Code</h2>
+        <p>Generate Attendance QR</p>
+    </div>
+
+    <div class="card">
+    <h2>Reports</h2>
+    <p>Check Attendance Reports</p>
+    <a href="/reports" class="button">View Reports</a>
+</div>
+
+</div>
+    <br>
+
+    <a href="/students" class="button">Register Student</a>
+
+    <a href="/generate_qr" class="button">Generate QR Code</a>
+
+<a href="/attendance_records" class="button">View Attendance Records</a>
+</div>
+
+</body>
+</html>
