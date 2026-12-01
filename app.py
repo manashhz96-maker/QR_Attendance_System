@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, send_file
 from flask_sqlalchemy import SQLAlchemy
 import qrcode
+import os
 from datetime import datetime
 import csv
 
@@ -231,10 +232,21 @@ def export_attendance():
         download_name="Attendance_Report.csv",
         mimetype="text/csv"
     )
-# Run website
+
+# Create Database Tables
+with app.app_context():
+    db.create_all()
+
+
+
+# Run Website
 if __name__ == "__main__":
 
-	with app.app_context():
-		db.create_all()
+    with app.app_context():
+        db.create_all()
 
-	app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )
