@@ -1,37 +1,61 @@
+
 from flask import Flask, render_template, request, redirect, send_file
 from flask_sqlalchemy import SQLAlchemy
 import qrcode
 import os
-from datetime import datetime
 import csv
+from datetime import datetime
 
 app = Flask(__name__)
 
-# Database configuration
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///attendance.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# ==================================
+# DATABASE CONFIGURATION
+# ==================================
+
+database_url = os.environ.get(
+    "DATABASE_URL",
+    "sqlite:///attendance.db"
+)
+
+# Fix PostgreSQL URL format if required
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace(
+        "postgres://",
+        "postgresql://",
+        1
+    )
+
+# Use SQLite locally and PostgreSQL on Render
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
 
-# Student database table
+# ==================================
+# DATABASE TABLES
+# ==================================
+
 class Student(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    roll = db.Column(db.String(50), unique=True, nullable=False)
+    department = db.Column(db.String(50), nullable=False)
+    semester = db.Column(db.String(20), nullable=False)
+    email = db.Column(db.String(100))
 
-	id = db.Column(db.Integer, primary_key=True)
-	name = db.Column(db.String(100), nullable=False)
-	roll = db.Column(db.String(50), unique=True, nullable=False)
-	department = db.Column(db.String(50), nullable=False)
-	semester = db.Column(db.String(20), nullable=False)
-	email = db.Column(db.String(100))
-# Attendance database table
+
 class Attendance(db.Model):
-
     id = db.Column(db.Integer, primary_key=True)
     roll = db.Column(db.String(50), nullable=False)
     date = db.Column(db.String(20), nullable=False)
     time = db.Column(db.String(20), nullable=False)
 
-# Home page
+
+# ==================================
+# HOME PAGE
+# ==================================
+
 @app.route("/")
 def home():
 
@@ -45,8 +69,10 @@ def home():
     )
 
 
+# ==================================
+# STUDENT REGISTRATION AND SEARCH
+# ==================================
 
-# Student Registration and Search
 @app.route("/students", methods=["GET", "POST"])
 def students():
 
@@ -56,7 +82,7 @@ def students():
         roll = request.form["roll"].strip()
         department = request.form["department"].strip()
         semester = request.form["semester"].strip()
-        email = request.form["email"].strip()
+        email = request.form.get("email", "").strip()
 
         existing = Student.query.filter_by(roll=roll).first()
 
@@ -79,10 +105,12 @@ def students():
     search_query = request.args.get("search", "").strip()
 
     if search_query:
+
         all_students = Student.query.filter(
             (Student.name.ilike(f"%{search_query}%")) |
             (Student.roll.ilike(f"%{search_query}%"))
         ).all()
+
     else:
         all_students = Student.query.all()
 
@@ -91,7 +119,12 @@ def students():
         students=all_students,
         search_query=search_query
     )
-# Delete Student
+
+
+# ==================================
+# DELETE STUDENT
+# ==================================
+
 @app.route("/delete_student/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
 
@@ -110,20 +143,43 @@ def delete_student(student_id):
     return redirect("/students")
 
 
-# Generate QR Code
+# ==================================
+# GENERATE QR CODE
+# ==================================
+
 @app.route("/generate_qr", methods=["GET", "POST"])
 def generate_qr():
 
     if request.method == "POST":
 
-        qr = qrcode.make("http://10.232.192.82:5000/mark_attendance")
+        website_url = os.environ.get(
+            "BASE_URL",
+            "https://qr-attendance-system-fv7a.onrender.com"
+        )
+
+        attendance_url = website_url.rstrip("/") + "/mark_attendance"
+
+        os.makedirs("static/qr_codes", exist_ok=True)
+
+        qr = qrcode.make(attendance_url)
 
         qr.save("static/qr_codes/attendance.png")
 
-        return render_template("generate_qr.html", qr_generated=True)
+        return render_template(
+            "generate_qr.html",
+            qr_generated=True
+        )
 
-    return render_template("generate_qr.html", qr_generated=False)
-# Student Attendance Page
+    return render_template(
+        "generate_qr.html",
+        qr_generated=False
+    )
+
+
+# ==================================
+# MARK STUDENT ATTENDANCE
+# ==================================
+
 @app.route("/mark_attendance", methods=["GET", "POST"])
 def mark_attendance():
 
@@ -138,7 +194,8 @@ def mark_attendance():
             today = datetime.now().strftime("%Y-%m-%d")
 
             existing_attendance = Attendance.query.filter_by(
-                roll=roll, date=today
+                roll=roll,
+                date=today
             ).first()
 
             if existing_attendance:
@@ -157,23 +214,33 @@ def mark_attendance():
 
             return "Attendance Marked Successfully!"
 
-        else:
-            return "Student not found! Please check your roll number."
+        return "Student not found! Please check your roll number."
 
     return render_template("attendance.html")
-# View Attendance Records
+
+
+# ==================================
+# VIEW ATTENDANCE RECORDS
+# ==================================
+
 @app.route("/attendance_records")
 def attendance_records():
 
     records = db.session.query(Attendance, Student).join(
-        Student, Attendance.roll == Student.roll
+        Student,
+        Attendance.roll == Student.roll
     ).order_by(Attendance.id.desc()).all()
 
     return render_template(
         "attendance_records.html",
         records=records
     )
-# Attendance Reports
+
+
+# ==================================
+# ATTENDANCE REPORTS
+# ==================================
+
 @app.route("/reports", methods=["GET", "POST"])
 def reports():
 
@@ -183,7 +250,8 @@ def reports():
         selected_date = request.form["date"]
 
     records = db.session.query(Attendance, Student).join(
-        Student, Attendance.roll == Student.roll
+        Student,
+        Attendance.roll == Student.roll
     ).filter(
         Attendance.date == selected_date
     ).all()
@@ -194,15 +262,27 @@ def reports():
         selected_date=selected_date
     )
 
-# Export Attendance to CSV
+
+# ==================================
+# EXPORT ATTENDANCE TO CSV
+# ==================================
+
 @app.route("/export_attendance")
 def export_attendance():
 
     records = db.session.query(Attendance, Student).join(
-        Student, Attendance.roll == Student.roll
+        Student,
+        Attendance.roll == Student.roll
     ).all()
 
-    with open("attendance_report.csv", "w", newline="", encoding="utf-8") as file:
+    report_path = "attendance_report.csv"
+
+    with open(
+        report_path,
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
 
         writer = csv.writer(file)
 
@@ -227,23 +307,26 @@ def export_attendance():
             ])
 
     return send_file(
-        "attendance_report.csv",
+        report_path,
         as_attachment=True,
         download_name="Attendance_Report.csv",
         mimetype="text/csv"
     )
 
-# Create Database Tables
+
+# ==================================
+# CREATE DATABASE TABLES
+# ==================================
+
 with app.app_context():
     db.create_all()
 
 
+# ==================================
+# RUN WEBSITE
+# ==================================
 
-# Run Website
 if __name__ == "__main__":
-
-    with app.app_context():
-        db.create_all()
 
     app.run(
         host="0.0.0.0",
