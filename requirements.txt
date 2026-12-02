@@ -1,5 +1,4 @@
-
 Flask
 Flask-SQLAlchemy
 qrcode[pil]
-psycopg2-binary
+psycopg[binary]
